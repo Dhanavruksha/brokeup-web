@@ -13,12 +13,52 @@ import { config } from '../config.js';
  * local SQLite file, and stores a full compressed copy of it in an online Postgres database
  * after every admin change. On startup the newest copy is restored.
  *
+ * Each copy is encrypted here with DATA_KEY before it is sent, so the online database only
+ * ever holds unreadable data. Without the same key a copy cannot be opened by anyone.
+ *
  * Without DATABASE_URL (e.g. on a laptop) the local file is the only copy and this is a no-op.
  */
 const KEEP_COPIES = 15;
 
 export function isCloudStoreEnabled() {
   return Boolean(config.databaseUrl);
+}
+
+const FORMAT = Buffer.from('BUE1');
+const IV_BYTES = 12;
+const TAG_BYTES = 16;
+const MIN_KEY_LENGTH = 32;
+let cachedKey = null;
+
+/** Refuses to work without a proper key, so data can never be sent online unencrypted. */
+export function getDataKey() {
+  if (config.dataKey.length < MIN_KEY_LENGTH) {
+    throw new Error(`DATA_KEY is missing or shorter than ${MIN_KEY_LENGTH} characters. It is required when DATABASE_URL is set.`);
+  }
+  cachedKey ||= crypto.scryptSync(config.dataKey, 'brokeup-online-copy', 32);
+  return cachedKey;
+}
+
+function encrypt(plain) {
+  const iv = crypto.randomBytes(IV_BYTES);
+  const cipher = crypto.createCipheriv('aes-256-gcm', getDataKey(), iv);
+  const body = Buffer.concat([cipher.update(plain), cipher.final()]);
+  return Buffer.concat([FORMAT, iv, cipher.getAuthTag(), body]);
+}
+
+function decrypt(stored) {
+  const ivEnd = FORMAT.length + IV_BYTES;
+  const tagEnd = ivEnd + TAG_BYTES;
+  if (stored.length < tagEnd || !stored.subarray(0, FORMAT.length).equals(FORMAT)) {
+    throw new Error('The saved online copy is not in the expected encrypted format.');
+  }
+  const decipher = crypto.createDecipheriv('aes-256-gcm', getDataKey(), stored.subarray(FORMAT.length, ivEnd), { authTagLength: TAG_BYTES });
+  decipher.setAuthTag(stored.subarray(ivEnd, tagEnd));
+  try {
+    return Buffer.concat([decipher.update(stored.subarray(tagEnd)), decipher.final()]);
+  } catch {
+    throw new Error('The saved online copy could not be opened. DATA_KEY is not the one it was saved with, or the copy is damaged.');
+  }
 }
 
 async function withClient(fn) {
@@ -63,6 +103,7 @@ function sha256(buf) {
 /** Restore the newest saved copy. Returns false when nothing has been saved online yet. */
 export async function restoreFromCloud(dbPath) {
   if (!isCloudStoreEnabled()) return false;
+  getDataKey();
   const row = await withRetries(() =>
     withClient(async (client) => {
       const res = await client.query('SELECT sha256, data FROM brokeup_snapshots ORDER BY id DESC LIMIT 1');
@@ -71,8 +112,8 @@ export async function restoreFromCloud(dbPath) {
   );
   if (!row) return false;
 
-  const raw = zlib.gunzipSync(row.data);
-  if (sha256(raw) !== row.sha256) throw new Error('The saved online copy is damaged (checksum mismatch).');
+  if (sha256(row.data) !== row.sha256) throw new Error('The saved online copy is damaged (checksum mismatch).');
+  const raw = zlib.gunzipSync(decrypt(row.data));
 
   fs.mkdirSync(path.dirname(dbPath), { recursive: true });
   for (const suffix of ['-wal', '-shm']) fs.rmSync(dbPath + suffix, { force: true });
@@ -90,11 +131,12 @@ async function saveOnce(db) {
     fs.rmSync(tmp, { force: true });
   }
 
+  const data = encrypt(zlib.gzipSync(raw));
   await withRetries(() =>
     withClient(async (client) => {
       await client.query('INSERT INTO brokeup_snapshots (sha256, data) VALUES ($1, $2)', [
-        sha256(raw),
-        zlib.gzipSync(raw),
+        sha256(data),
+        data,
       ]);
       await client.query(
         `DELETE FROM brokeup_snapshots WHERE id NOT IN (

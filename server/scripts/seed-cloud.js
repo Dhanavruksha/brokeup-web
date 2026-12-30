@@ -1,12 +1,19 @@
 // Run ONCE from the laptop to copy the starting data (data/brokeup.db) into the online database.
-// Needs DATABASE_URL in .env. Refuses to overwrite existing online data unless --replace is given.
+// Needs DATABASE_URL and DATA_KEY in .env. Refuses to overwrite existing online data unless --replace is given.
 import pg from 'pg';
 import { config } from '../config.js';
 import { openDatabase } from '../db/schema.js';
-import { saveToCloud, isCloudStoreEnabled } from '../db/cloudStore.js';
+import { saveToCloud, isCloudStoreEnabled, getDataKey } from '../db/cloudStore.js';
 
 if (!isCloudStoreEnabled()) {
   console.error('DATABASE_URL is missing. Add it to the .env file first.');
+  process.exit(1);
+}
+
+try {
+  getDataKey();
+} catch (err) {
+  console.error(err.message);
   process.exit(1);
 }
 
@@ -31,4 +38,4 @@ if (count === 0) {
 }
 await saveToCloud(db);
 db.close();
-console.log(`Done. ${count} brokerage records are now stored online.`);
+console.log(`Done. ${count} brokerage records are now stored online, encrypted.`);

@@ -65,6 +65,8 @@ export const config = {
 
   // Online Postgres database that keeps the data safe when a free host restarts
   databaseUrl: process.env.DATABASE_URL || '',
+  // Secret that encrypts the data before it is sent to that database
+  dataKey: process.env.DATA_KEY || '',
 };
 
 export function isAuthConfigured() {

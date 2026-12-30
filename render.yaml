@@ -15,10 +15,12 @@ services:
         value: production
       - key: SESSION_SECRET
         generateValue: true
-      # Render asks for these three when the app is created. They are never stored in GitHub.
+      # Render asks for these four when the app is created. They are never stored in GitHub.
       - key: ADMIN_ID
         sync: false
       - key: USER_ID
         sync: false
       - key: DATABASE_URL
+        sync: false
+      - key: DATA_KEY
         sync: false

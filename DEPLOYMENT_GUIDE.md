@@ -9,10 +9,10 @@ Before starting, get your team head's OK for the brokerage data being stored wit
 
 1. **GitHub:** create a repository in the company account and upload the code. Never upload `data`, `uploads` or `.env`.
 2. **Neon** (neon.com): create a free account and a project. Choose the Singapore region. Copy the **connection string**.
-3. **Starting data:** on the laptop, copy `.env.example` to `.env`, paste the connection string after `DATABASE_URL=`, and run `npm run seed-cloud`.
+3. **Starting data:** on the laptop, copy `.env.example` to `.env`, paste the connection string after `DATABASE_URL=`, put a long random text (32 characters or more) after `DATA_KEY=`, and run `npm run seed-cloud`.
    Then remove the connection string from `.env`, so laptop tests never touch the live data.
 4. **Render** (render.com): create a free account, choose **New > Blueprint**, and select the GitHub repository.
-   Render asks for three values: `ADMIN_ID`, `USER_ID` and `DATABASE_URL`.
+   Render asks for four values: `ADMIN_ID`, `USER_ID`, `DATABASE_URL` and `DATA_KEY` (exactly the same key as in step 3).
 5. Open the link Render gives you and test both IDs.
 
 Use long IDs that are hard to guess. The link is on the internet, so the IDs are what protect the data.
@@ -39,4 +39,5 @@ Starting a new quarter also takes it away, so the main page always begins with o
 - On the free plan the app sleeps after about 15 minutes without visitors. The next opening can take about a minute.
 - To change an ID, the admin opens **Control** in the app. The old ID stops working at once and people using it are signed out.
 - **Forgot a changed ID?** In Render, open **Environment** and set `ADMIN_ID` (or `USER_ID`) to a value it did not have before. That new value then works.
-- The last 15 versions of the data are kept in Neon.
+- The last 15 versions of the data are kept in Neon, encrypted with `DATA_KEY` before they leave the app. Neon cannot read them.
+- **Keep a safe copy of `DATA_KEY`** and do not change it in Render. Without it the online data cannot be opened, and the app will not start. If it is ever lost, set a new key and store the data again from the laptop with `npm run seed-cloud -- --replace`, then upload any newer quarters again.
