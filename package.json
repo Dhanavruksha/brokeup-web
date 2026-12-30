@@ -1,0 +1,37 @@
+{
+  "name": "brokeup",
+  "version": "1.0.0",
+  "description": "BrokeUp - Brokerage Update: Mutual Fund Brokerage Analytics & Database",
+  "type": "module",
+  "scripts": {
+    "build": "vite build",
+    "start": "node server/index.js",
+    "extract": "node server/scripts/run-initial-extract.js",
+    "hash-id": "node server/scripts/hash-id.js",
+    "seed-cloud": "node server/scripts/seed-cloud.js",
+    "test": "node server/scripts/verify-e2e.mjs"
+  },
+  "dependencies": {
+    "cors": "^2.8.5",
+    "exceljs": "^4.4.0",
+    "express": "^5.1.0",
+    "fuse.js": "^7.1.0",
+    "lucide-react": "^0.511.0",
+    "multer": "^2.0.1",
+    "pdfjs-dist": "^5.2.133",
+    "pg": "^8.23.1",
+    "react": "^19.1.0",
+    "react-dom": "^19.1.0",
+    "xlsx": "^0.18.5"
+  },
+  "devDependencies": {
+    "@tailwindcss/vite": "^4.1.5",
+    "@vitejs/plugin-react": "^4.4.1",
+    "tailwindcss": "^4.1.5",
+    "vite": "^6.3.5"
+  },
+  "private": true,
+  "engines": {
+    "node": ">=24"
+  }
+}

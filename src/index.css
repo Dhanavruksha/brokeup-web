@@ -1,0 +1,108 @@
+@import "tailwindcss";
+
+@layer base {
+  :root {
+    --bg-main: #080808;
+    --bg-secondary: #141414;
+    --gold-primary: #D4AF37;
+    --gold-bright: #F0D278;
+    --gold-muted: #9E8336;
+    --text-grey: #A3A3A3;
+    --border-gold: rgba(212, 175, 55, 0.22);
+  }
+
+  body {
+    background-color: #080808;
+    color: #D4AF37;
+    font-family: 'Inter', 'Segoe UI', -apple-system, BlinkMacSystemFont, sans-serif;
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* 3D embossed metallic gold text texture for BrokeUp brand title */
+.gold-3d-text {
+  background: linear-gradient(
+    180deg,
+    #FFF7CE 0%,
+    #F3D26B 28%,
+    #D4AF37 54%,
+    #9B7315 74%,
+    #F6DE8A 100%
+  );
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter:
+    drop-shadow(0 1px 0 #5C4007)
+    drop-shadow(0 2px 0 #2F1F02)
+    drop-shadow(0 4px 8px rgba(0, 0, 0, 0.85));
+}
+
+.gold-3d-subtitle {
+  background: linear-gradient(
+    180deg,
+    #F3DF9A 0%,
+    #C7A242 55%,
+    #8A6818 100%
+  );
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 1px 0 #2B1D02) drop-shadow(0 2px 4px rgba(0, 0, 0, 0.8));
+}
+
+.terminal-card {
+  background: linear-gradient(180deg, rgba(22, 22, 22, 0.96) 0%, rgba(16, 16, 16, 0.98) 100%);
+  border: 1px solid rgba(212, 175, 55, 0.2);
+  box-shadow: 0 4px 24px rgba(0, 0, 0, 0.55);
+}
+
+.terminal-card-interactive {
+  transition: transform 180ms ease, border-color 180ms ease, box-shadow 180ms ease, background 180ms ease;
+}
+
+.terminal-card-interactive:hover {
+  transform: translateY(-2px);
+  border-color: rgba(212, 175, 55, 0.55);
+  box-shadow: 0 8px 30px rgba(212, 175, 55, 0.08), 0 4px 20px rgba(0, 0, 0, 0.7);
+}
+
+@keyframes pulseHighlight {
+  0% {
+    box-shadow: 0 0 0 0 rgba(212, 175, 55, 0.65);
+    background-color: rgba(212, 175, 55, 0.22);
+  }
+  70% {
+    box-shadow: 0 0 0 8px rgba(212, 175, 55, 0);
+    background-color: rgba(212, 175, 55, 0.14);
+  }
+  100% {
+    box-shadow: 0 0 0 0 rgba(212, 175, 55, 0);
+    background-color: rgba(212, 175, 55, 0.08);
+  }
+}
+
+.scheme-highlight-row {
+  animation: pulseHighlight 1.8s ease-out 2;
+  background-color: rgba(212, 175, 55, 0.09) !important;
+  outline: 1px solid rgba(212, 175, 55, 0.55);
+}
+
+/* Custom subtle gold scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-track {
+  background: #080808;
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(212, 175, 55, 0.25);
+  border-radius: 4px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(212, 175, 55, 0.45);
+}
